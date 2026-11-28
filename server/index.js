@@ -2141,8 +2141,11 @@ app.post('/api/auth/password-reset/request', async (req, res) => {
 // Locate which role owns this reset code — shared by verify and complete.
 async function findResetAccount(email, verifiedWithinMs = 0) {
     const now = Date.now();
+    // Placeholder order in SQL is: email, expires_at, verified_at — the args
+    // must follow that exact order (this was previously [email, cutoff, now],
+    // which compared verified_at against `now` and made /complete always fail).
     const verifiedClause = verifiedWithinMs ? 'AND r.verified_at >= ?' : '';
-    const args = verifiedWithinMs ? [email, now - verifiedWithinMs, now] : [email, now];
+    const args = verifiedWithinMs ? [email, now, now - verifiedWithinMs] : [email, now];
     // u.username <> 'admin' keeps the seeded bootstrap admin out of the admin
     // arm entirely, so it can never verify a reset code or set a new password.
     const admin = await get(`
