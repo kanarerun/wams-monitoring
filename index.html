@@ -1215,6 +1215,7 @@
       document.getElementById('resetPanel').hidden = false;
       document.getElementById('signinSubtitle').textContent =
         'Reset your account password.';
+      clearSignInError();
       showResetStep('request');
       document.getElementById('resetEmail').focus();
     }
