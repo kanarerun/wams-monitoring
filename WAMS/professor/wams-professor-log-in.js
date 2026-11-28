@@ -238,7 +238,7 @@ resetRequestForm.addEventListener('submit', async event => {
   clearResetMessages();
   const email = document.getElementById('resetEmail').value.trim().toLowerCase();
   try {
-    await postJson('/api/auth/professor-password-reset/request', { email });
+    await postJson('/api/auth/password-reset/request', { email });
     showResetStep('code');
     resetMessage.textContent = 'If an active professor account matches this email, a verification code has been sent to its school inbox.';
     document.getElementById('resetCode').focus();
@@ -253,7 +253,7 @@ resetCodeForm.addEventListener('submit', async event => {
   const email = document.getElementById('resetEmail').value.trim().toLowerCase();
   const code = document.getElementById('resetCode').value.trim();
   try {
-    await postJson('/api/auth/professor-password-reset/verify', { email, code });
+    await postJson('/api/auth/password-reset/verify', { email, code });
     showResetStep('password');
     document.getElementById('newPassword').focus();
   } catch (error) {
@@ -272,7 +272,7 @@ resetPasswordForm.addEventListener('submit', async event => {
     return;
   }
   try {
-    await postJson('/api/auth/professor-password-reset/complete', { email, password });
+    await postJson('/api/auth/password-reset/complete', { email, password });
     showResetStep('done');
     resetMessage.textContent = 'Your password has been updated. You can now sign in.';
     document.getElementById('backToLogin').textContent = 'Return to login';

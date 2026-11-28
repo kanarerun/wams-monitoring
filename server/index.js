@@ -2067,12 +2067,26 @@ app.post('/api/auth/password-reset/request', async (req, res) => {
 
     // Step 1 — find the account across BOTH roles. Unknown emails get an
     // immediate 404: no code is generated, no email is sent.
-    const account = await get(`
+    // Step 1 — find the account. Professors sign in with their instructor
+    // email (instructors.email), so locate them that way — consistent with
+    // handleProfessorLogin — and fall back to users.email for admin accounts.
+    // This matters when the same address is stored under both roles.
+    let account = await get(`
         SELECT u.id, u.role, u.name, u.email, u.status, u.username
         FROM users u
-        WHERE lower(trim(u.email)) = ? AND u.role IN ('professor', 'admin')
+        JOIN instructors i ON i.user_id = u.id
+        WHERE u.role = 'professor'
+          AND lower(trim(i.email)) = ?
         LIMIT 1
     `, [email]);
+    if (!account) {
+        account = await get(`
+            SELECT u.id, u.role, u.name, u.email, u.status, u.username
+            FROM users u
+            WHERE lower(trim(u.email)) = ? AND u.role = 'admin'
+            LIMIT 1
+        `, [email]);
+    }
     if (!account) {
         return res.status(404).json({ error: 'No account found with that email address.' });
     }
