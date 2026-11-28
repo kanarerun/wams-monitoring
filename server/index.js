@@ -2072,7 +2072,7 @@ app.post('/api/auth/password-reset/request', async (req, res) => {
     // handleProfessorLogin — and fall back to users.email for admin accounts.
     // This matters when the same address is stored under both roles.
     let account = await get(`
-        SELECT u.id, u.role, u.name, u.email, u.status, u.username
+        SELECT u.id, u.role, u.name, u.email, u.status, u.username, i.email AS instructor_email
         FROM users u
         JOIN instructors i ON i.user_id = u.id
         WHERE u.role = 'professor'
@@ -2081,7 +2081,7 @@ app.post('/api/auth/password-reset/request', async (req, res) => {
     `, [email]);
     if (!account) {
         account = await get(`
-            SELECT u.id, u.role, u.name, u.email, u.status, u.username
+            SELECT u.id, u.role, u.name, u.email, u.status, u.username, NULL AS instructor_email
             FROM users u
             WHERE lower(trim(u.email)) = ? AND u.role = 'admin'
             LIMIT 1
@@ -2133,7 +2133,7 @@ app.post('/api/auth/password-reset/request', async (req, res) => {
                 try {
                     const mail = verificationCodeEmail({ heading: 'Password Reset', code, name: account.name, purpose: 'password reset for your WAMS account' });
                     await sendEmail({
-                        to: account.email,
+                        to: account.instructor_email || account.email,
                         subject: 'WAMS password reset code',
                         text: mail.text,
                         html: mail.html
